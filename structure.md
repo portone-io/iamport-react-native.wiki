@@ -1,6 +1,6 @@
 # 모듈 설계 구조
 
-아임포트 결제 서비스를 사용하여 애플리케이션에서 결제를 진행하기 위해 웹뷰(`<WebView />`)를 활용합니다. 웹뷰에서 결제 웹페이지를 표시하고, 사용자가 결제를 완료하면 결제 결과를 `window.postMessage()` 메소드를 활용하여 컴포넌트 바깥으로 데이터를 전달하고, 결과에 따른 로직을 작성할 수 있습니다.
+아임포트 결제 서비스를 사용하여 모바일 앱에서 결제를 진행하기 위해 웹뷰(`<WebView />`)를 활용합니다. 웹뷰에서 결제 웹페이지를 표시하고, 사용자가 결제를 완료하면 결제 결과를 `window.postMessage()` 메소드를 활용하여 컴포넌트 밖으로 데이터를 전달하고, 그 결과에 따른 로직을 작성할 수 있습니다.
 
 ## 웹뷰에 html 삽입
 
@@ -76,7 +76,7 @@ getIMPRequestPayScript = () => {
 
 ## 결제 결과 판단하기
 
-`getIMPRequestPayScript` 메소드에는 결제 프로세스가 종료되면, 프로세스 결과를 담은 객체를 `window.postMessage()` 메소드를 통해 컴포넌트 바깥에 전달합니다. `<WebView/>`는 `onMessage` props를 호출하게 되며, 해당 props에 작성된 `handlePostMessage()` 메소드가 호출됩니다.
+`getIMPRequestPayScript` 메소드에는 결제 프로세스가 종료되면, 프로세스 결과를 담은 객체를 `window.postMessage()` 메소드를 통해 컴포넌트 바깥에 전달하는 로직이 작성되어 있습니다. `<WebView/>`는 `onMessage` props를 호출하게 되며, 해당 props에 작성된 `handlePostMessage()` 메소드가 호출됩니다.
 
 ```
 handlePostMessage = (e) => {
@@ -98,16 +98,16 @@ handlePostMessage = (e) => {
 `<WebView />`의 `onNavigationStateChange`에 작성된 `handleNavigationStateChange`는 웹뷰의 url이 변경될 때마다 url scheme을 확인하고 컴포넌트의 state에 저장하게 됩니다.
 
 ```
-    handleNavigationStateChange = (state) => {
-        const { url } = state;
+handleNavigationStateChange = (state) => {
+    const { url } = state;
 
-        ... 중략 ...
+    ... 중략 ...
 
-        const scheme = url.split("://")[0];
-        if (scheme !== "http" && scheme !== "https" && scheme !== "about:blank") {
-            this.setState({ targetScheme: scheme });
-        }
+    const scheme = url.split("://")[0];
+    if (scheme !== "http" && scheme !== "https" && scheme !== "about:blank") {
+        this.setState({ targetScheme: scheme });
     }
+}
 ```
 
 appscheme에 일치하는 앱이 디바이스에 설치되어 있다면 해당 앱으로 이동합니다. 하지만 일치하지 않는 앱이 존재할 경우 해당 앱을 다운로드 받을 수 있도록 앱스토어 페이지로 이동시킵니다. 해당 로직의 처리는 `handleWebViewError`에 작성되어 있습니다.
@@ -125,4 +125,4 @@ handleWebViewError = () => {
 }
 ```
 
-본 메소드에서 appScheme에 대응하는 앱스토어 페이지로 이동합니다.
+본 메소드에서는 `Linking.openURL()`를 호출하여 appScheme에 대응하는 앱스토어 페이지로 이동시킵니다.
